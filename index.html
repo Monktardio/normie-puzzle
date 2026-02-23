@@ -262,66 +262,157 @@ label{font-size:14px;display:block;margin-bottom:2px;}
 
 /* ══ MOBILE ════════════════════════════════════════════ */
 @media(max-width:680px){
-  body{padding:4px 4px 8px;}
+  body{
+    padding:0;
+    overflow:hidden;       /* Kein Scrollen! */
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
 
-  /* Titlebar kleiner */
-  .title-bar{font-size:13px;padding:2px 3px;}
-  .tb-btn{width:22px;height:22px;font-size:12px;}
-  .tb-btns{display:none;} /* Schließen-Buttons auf Mobile verstecken */
+  /* Titlebar: einzeilig, klein */
+  .title-bar{font-size:12px;padding:2px 4px;}
+  .tb-btns{display:none;}
 
-  /* Menubar scrollbar */
-  .menubar{overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;}
+  /* Menubar: alle Items in einer Zeile */
+  .menubar{font-size:13px;padding:1px 4px;}
+  .mi{padding:1px 5px;}
 
-  /* Sidebar + Puzzle untereinander */
-  .wbody{grid-template-columns:1fr;gap:4px;padding:4px;}
-  .puzzle-col{order:-1;}
+  /* Hauptfenster füllt ganzen Screen */
+  .app{max-width:100%;height:100%;display:flex;flex-direction:column;}
+  .wbody{
+    flex:1;
+    padding:3px;
+    gap:3px;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    /* Kein grid mehr auf Mobile */
+    grid-template-columns:unset;
+  }
 
-  /* Stat-Row: 2×2 Grid statt 4 in einer Reihe */
-  .stat-row{display:grid;grid-template-columns:1fr 1fr;gap:3px;}
-  .stat-lbl{font-size:11px;}
-  .stat-val{font-size:15px;}
+  /* Puzzle-Spalte nimmt den verfügbaren Platz */
+  .puzzle-col{
+    order:0;
+    display:flex;
+    flex-direction:column;
+    flex:1;
+    gap:3px;
+    overflow:hidden;
+    min-height:0;
+  }
 
-  /* Buttons größer zum Antippen (min 44px Höhe = Apple HIG) */
-  .btn{min-height:44px;font-size:17px;padding:4px 10px;}
-  .btn-block{margin-bottom:4px;}
-  .win-input{font-size:18px;padding:6px 8px;min-height:44px;}
+  /* Sidebar auf Mobile: horizontal kompakte Zeilen */
+  .sidebar-col{
+    order:1;
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+  }
 
-  /* Difficulty Optionen größer */
-  .diff-opt{min-height:36px;font-size:15px;padding:4px 6px;}
+  /* Stat-Row: 4 Boxen nebeneinander, kompakt */
+  .stat-row{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:2px;
+    flex-shrink:0;
+  }
+  .stat-box{padding:1px 3px;}
+  .stat-lbl{font-size:9px;}
+  .stat-val{font-size:14px;}
 
-  /* Panels kompakter */
-  .panel-hdr{font-size:13px;padding:3px 6px;}
-  .panel-body{padding:4px;}
+  /* Canvas: wächst um verfügbaren Platz, kein overflow */
+  .canvas-wrap{
+    flex:1;
+    min-height:0;
+    margin-bottom:0;
+  }
+  #puzzleCanvas{
+    width:100% !important;
+    height:100% !important;
+    aspect-ratio:unset;
+    object-fit:contain;
+  }
 
-  /* Leaderboard Tabelle scrollen */
-  .lb-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
-  .lb-table{font-size:12px;min-width:320px;}
-  .lb-table th,.lb-table td{padding:3px 4px;}
+  /* Preview: auf Mobile ausblenden */
+  .panel:has(#previewImg){display:none;}
+  /* Fallback falls :has nicht supported */
+  #previewPanel{display:none;}
 
-  /* Statusbar verstecken auf Mobile */
+  /* Mobile: Token + Load in einer Zeile */
+  .mobile-input-row{
+    display:flex;
+    gap:3px;
+    align-items:center;
+  }
+  .mobile-input-row .win-input{
+    flex:1;font-size:16px;padding:4px 6px;min-height:40px;
+  }
+  .mobile-input-row .btn{
+    min-height:40px;font-size:14px;padding:2px 8px;white-space:nowrap;
+  }
+
+  /* Token Panel: header + body in einer Reihe */
+  #tokenPanel .panel-body{padding:3px;}
+  #tokenPanel label{display:none;} /* Label weglassen spart Platz */
+  #apiStatus{display:none !important;} /* Log immer verstecken */
+
+  /* Difficulty: horizontal in einer Zeile */
+  #diffPanel .panel-body{
+    display:flex;flex-direction:row;gap:0;padding:0;
+  }
+  .diff-opt{
+    flex:1;font-size:12px;padding:3px 2px;
+    border-right:1px solid var(--sh);
+    justify-content:center;
+    min-height:36px;
+  }
+  .diff-opt:last-child{border-right:none;}
+  .diff-opt input{display:none;} /* Radio-Button verstecken, nur Text */
+
+  /* Controls: 3 Buttons nebeneinander */
+  #ctrlPanel .panel-body{
+    display:flex;flex-direction:row;gap:3px;padding:3px;
+  }
+  #ctrlPanel .btn-block{
+    flex:1;margin-bottom:0;
+    min-height:40px;font-size:13px;padding:2px 4px;
+  }
+
+  /* Progress: compact */
+  #progPanel .panel-body{padding:2px 4px;}
+  #progPanel .panel-hdr{display:none;} /* Header weglassen */
+  .prog-outer{height:14px;margin:1px 0;}
+  #progTxt{font-size:11px;}
+
+  /* Leaderboard: nur Header sichtbar, ausklappbar */
+  .lb-wrap{max-height:80px;overflow-y:auto;}
+  .lb-table{font-size:11px;}
+  .lb-table th,.lb-table td{padding:1px 3px;}
+
+  /* Statusbar: weg */
   .statusbar{display:none;}
-
-  /* Taskbar auf Mobile ausblenden — spart Platz */
   .taskbar{display:none;}
-  body{padding-bottom:4px;}
 
-  /* Dialog passt in Screen */
+  /* Dialogs */
   .dialog{width:95vw !important;}
   .dlg-stats{grid-template-columns:repeat(3,1fr);}
-  .ds-val{font-size:22px;}
+  .ds-val{font-size:20px;}
   .dlg-btns{flex-direction:column;}
-  .dlg-btns .btn{width:100%;justify-content:center;font-size:16px;}
+  .dlg-btns .btn{width:100%;justify-content:center;}
 
-  /* Progress Bar höher */
-  .prog-outer{height:22px;}
+  /* Overlay Logo kleiner */
+  #startOverlay img{width:60px;height:60px;}
+  .overlay-title{font-size:20px;}
+  .overlay-sub{font-size:12px;}
 
-  /* Logo im Overlay kleiner */
-  #startOverlay img{width:80px;height:80px;}
-  .overlay-title{font-size:22px;}
-  .overlay-sub{font-size:13px;}
+  /* Panel headers kompakter */
+  .panel-hdr{font-size:12px;padding:2px 5px;}
+  .panel{margin-bottom:0;}
+  .panel-body{padding:3px;}
 }
 
-/* Tablet: 681–900px */
+/* Tablet */
 @media(min-width:681px) and (max-width:900px){
   .wbody{grid-template-columns:210px 1fr;}
   .stat-lbl{font-size:11px;}
@@ -356,7 +447,7 @@ label{font-size:14px;display:block;margin-bottom:2px;}
     <div class="sidebar-col">
 
       <!-- NFT Loader -->
-      <div class="panel">
+      <div class="panel" id="tokenPanel">
         <div class="panel-hdr">[img] PICK A NORMIE</div>
         <div class="panel-body">
           <label>TOKEN ID (0 – 9999)</label>
@@ -372,7 +463,7 @@ label{font-size:14px;display:block;margin-bottom:2px;}
       </div>
 
       <!-- Preview -->
-      <div class="panel">
+      <div class="panel" id="previewPanel">
         <div class="panel-hdr">[eye] PREVIEW</div>
         <div class="panel-body" style="padding:3px;">
           <div class="preview-box">
@@ -384,7 +475,7 @@ label{font-size:14px;display:block;margin-bottom:2px;}
       </div>
 
       <!-- Difficulty -->
-      <div class="panel">
+      <div class="panel" id="diffPanel">
         <div class="panel-hdr">[!] DIFFICULTY</div>
         <div class="panel-body" style="padding:3px 5px;">
           <div class="diff-opt active" id="d3" onclick="setDiff(3)"><input type="radio" name="d" checked> EASY — 3×3 (8 Tiles)</div>
@@ -394,7 +485,7 @@ label{font-size:14px;display:block;margin-bottom:2px;}
       </div>
 
       <!-- Controls -->
-      <div class="panel">
+      <div class="panel" id="ctrlPanel">
         <div class="panel-hdr">[ctrl] CONTROLS</div>
         <div class="panel-body">
           <button class="btn btn-block primary" id="startBtn" onclick="startGame()" disabled style="font-size:17px;padding:4px;">▶ START GAME</button>
@@ -404,7 +495,7 @@ label{font-size:14px;display:block;margin-bottom:2px;}
       </div>
 
       <!-- Progress -->
-      <div class="panel">
+      <div class="panel" id="progPanel">
         <div class="panel-hdr">[=] PROGRESS</div>
         <div class="panel-body">
           <div class="prog-outer"><div class="prog-inner" id="prog"></div></div>
@@ -896,8 +987,8 @@ function shareX(){
 ══════════════════════════════════════ */
 
 // ── PASTE YOUR VALUES HERE ────────────────────────────
-const SUPABASE_URL      = 'https://pnfelavyabmmhzdsgdik.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBuZmVsYXZ5YWJtbWh6ZHNnZGlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4MDUwODgsImV4cCI6MjA4NzM4MTA4OH0.Gya7WuCNgxA07C13WPBdVUFptA7-614HgmDXnp3wQZE';
+const SUPABASE_URL      = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
 // ─────────────────────────────────────────────────────
 
 const SB_READY = SUPABASE_URL !== 'YOUR_SUPABASE_URL';
