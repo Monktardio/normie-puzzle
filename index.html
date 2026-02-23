@@ -949,17 +949,20 @@ function setDiff(n){
 ══════════════════════════════════════ */
 function shareX(){
   if(!G.lastResult) return;
-  const{moves,elapsed,id,name,n}=G.lastResult;
-  const stars = n===3?'[E]':n===4?'[M]':'[H]';
-  const text=[
-    `Normies Slide Puzzle [${stars}]`,
-    `I solved ${name} in ${moves} moves (${fmt(elapsed)})!`,
-    `Grid: ${n}×${n} | Token #${id}`,
-    ``,
-    `Try it yourself → normies.art`,
-    `#Normies #NormiesNFT #SlidePuzzle`
-  ].join('\n');
-  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`,'_blank','width=620,height=420');
+  const {moves, elapsed, id, name, n} = G.lastResult;
+  
+  // Monochromer Retro-Stil ohne bunte Emojis
+  const text = `NORMIES SLIDE PUZZLE v1.0\n\n` +
+               `[+] MISSION ACCOMPLISHED: ${name} solved.\n\n` +
+               `[!] SESSION STATS:\n` +
+               ` > GRID: ${n}x${n}\n` +
+               ` > MOVES: ${moves}\n` +
+               ` > TIME: ${fmt(elapsed)}\n\n` +
+               `[?] CAN YOU BEAT THIS RECORD?\n` +
+               ` --> https://www.normies.art/\n\n` +
+               `cc: @normiesART #Normies #SlidePuzzle #NFT #RetroGaming`;
+
+  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'width=620,height=420');
 }
 
 /* ══════════════════════════════════════
@@ -987,8 +990,8 @@ function shareX(){
 ══════════════════════════════════════ */
 
 // ── PASTE YOUR VALUES HERE ────────────────────────────
-const SUPABASE_URL      = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL      = 'https://pnfelavyabmmhzdsgdik.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBuZmVsYXZ5YWJtbWh6ZHNnZGlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4MDUwODgsImV4cCI6MjA4NzM4MTA4OH0.Gya7WuCNgxA07C13WPBdVUFptA7-614HgmDXnp3wQZE';
 // ─────────────────────────────────────────────────────
 
 const SB_READY = SUPABASE_URL !== 'YOUR_SUPABASE_URL';
