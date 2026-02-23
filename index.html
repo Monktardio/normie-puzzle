@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NORMIES SLIDE PUZZLE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+:root {
+  --bg:      #d0d2d1;
+  --face:    #e3e5e4;
+  --hi:      #ffffff;
+  --sh:      #999a99;
+  --dsh:     #48494b;
+  --title:   #48494b;
+  --titlet:  #ffffff;
+  --black:   #1a1a1a;
+  --sel:     #48494b;
+  --selt:    #ffffff;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body{
+  background:var(--bg);
+  font-family:'VT323','Courier New',monospace;
+  font-size:16px;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:10px 8px 44px;
+  background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.03) 0,rgba(0,0,0,.03) 1px,transparent 1px,transparent 8px);
+}
+
+/* ── BEVEL MIXINS ─ */
+.raised{border:2px solid;border-color:var(--hi) var(--dsh) var(--dsh) var(--hi);}
+.sunken{border:2px solid;border-color:var(--dsh) var(--hi) var(--hi) var(--dsh);}
+
+/* ── WINDOW ─ */
+.window{
+  background:var(--face);
+  border:2px solid;
+  border-color:var(--hi) var(--dsh) var(--dsh) var(--hi);
+  outline:1px solid var(--black);
+}
+
+.title-bar{
+  background:linear-gradient(90deg,#48494b,#6b6d6c);
+  color:#fff;
+  padding:3px 4px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:15px;user-select:none;
+}
+.tb-left{display:flex;align-items:center;gap:5px;}
+.tb-btns{display:flex;gap:2px;}
+.tb-btn{
+  background:var(--face);color:var(--black);border:none;cursor:pointer;
+  font-family:inherit;font-size:13px;width:18px;height:18px;
+  border:2px solid;border-color:var(--hi) var(--dsh) var(--dsh) var(--hi);
+  display:flex;align-items:center;justify-content:center;padding:0;
+}
+.tb-btn:active{border-color:var(--dsh) var(--hi) var(--hi) var(--dsh);}
+
+/* ── MENU BAR ─ */
+.menubar{
+  background:var(--face);padding:2px 4px;
+  display:flex;gap:0;font-size:15px;
+  border-bottom:1px solid var(--sh);
+}
+.mi{padding:2px 8px;cursor:default;}
+.mi:hover{background:#48494b;color:#ffffff;}
+
+/* ── LAYOUT ─ */
+.app{width:100%;max-width:960px;}
+.wbody{
+  padding:6px;
+  display:grid;
+  grid-template-columns:252px 1fr;
+  gap:6px;
+}
+@media(max-width:680px){
+  .wbody{grid-template-columns:1fr;}
+  .puzzle-col{order:-1;}
+}
+
+/* ── INNER PANEL ─ */
+.panel{
+  background:var(--face);
+  border:2px solid;
+  border-color:var(--dsh) var(--hi) var(--hi) var(--dsh);
+  margin-bottom:5px;
+}
+.panel-hdr{
+  background:var(--face);
+  border-bottom:1px solid var(--sh);
+  padding:2px 6px;font-size:14px;
+  display:flex;align-items:center;gap:4px;
+}
+.panel-body{padding:5px;}
+
+/* ── BUTTONS ─ */
+.btn{
+  background:var(--face);color:var(--black);
+  border:2px solid;border-color:var(--hi) var(--dsh) var(--dsh) var(--hi);
+  font-family:inherit;font-size:15px;
+  padding:2px 10px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;
+  white-space:nowrap;
+}
+.btn:active,.btn.down{border-color:var(--dsh) var(--hi) var(--hi) var(--dsh);padding:3px 9px 1px 11px;}
+.btn:disabled{color:var(--sh);cursor:default;}
+.btn.primary{outline:2px solid var(--black);outline-offset:-4px;}
+.btn-block{width:100%;justify-content:center;margin-bottom:3px;}
+
+/* ── FORM ─ */
+.win-input{
+  background:#fff;color:var(--black);
+  font-family:inherit;font-size:17px;
+  padding:2px 5px;width:100%;
+  border:2px solid;border-color:var(--dsh) var(--hi) var(--hi) var(--dsh);
+  outline:none;
+}
+.win-input:focus{outline:2px dotted var(--black);outline-offset:-4px;}
+label{font-size:14px;display:block;margin-bottom:2px;}
+
+/* ── RADIO DIFF ─ */
+.diff-opt{
+  display:flex;align-items:center;gap:6px;
+  padding:2px 5px;cursor:default;font-size:15px;
+}
+.diff-opt:hover,.diff-opt.active{background:#48494b;color:#ffffff;}
+.diff-opt input{accent-color:var(--black);}
+
+/* ── PROGRESS ─ */
+.prog-outer{
+  border:2px solid;border-color:var(--dsh) var(--hi) var(--hi) var(--dsh);
+  background:#fff;height:18px;overflow:hidden;margin:3px 0;
+}
+.prog-inner{
+  height:100%;
+  background:repeating-linear-gradient(90deg,#48494b 0,#48494b 10px,#6b6d6c 10px,#6b6d6c 20px);
+  width:0%;transition:width .3s;
+}
+
+/* ── STATUS ROW ─ */
+.stat-row{display:flex;gap:4px;margin-bottom:4px;}
+.stat-box{
+  flex:1;padding:2px 6px;
+  border:2px solid;border-color:var(--dsh) var(--hi) var(--hi) var(--dsh);
+}
+.stat-lbl{font-size:12px;color:#6b6d6c;}
+.stat-val{font-size:17px;color:var(--black);}
+
+/* ── CANVAS ─ */
+.canvas-wrap{
+  position:relative;
+  border:2px solid;border-color:var(--dsh) var(--hi) var(--hi) var(--dsh);
+  background:#999a99;
+  margin-bottom:5px;
+}
+#puzzleCanvas{
+  display:block;width:100%;aspect-ratio:1;
+  cursor:pointer;background:#fff;
+  image-rendering:pixelated;
+}
+.overlay{
+  position:absolute;inset:0;
+  background:#e3e5e4;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;
+  text-align:center;padding:12px;
+}
+.overlay-title{font-size:26px;color:#48494b;line-height:1.1;}
+.overlay-sub{font-size:14px;color:var(--black);line-height:1.5;}
+
+/* ── PREVIEW ─ */
+.preview-box{
+  width:100%;aspect-ratio:1;
+  border:2px solid;border-color:var(--dsh) var(--hi) var(--hi) var(--dsh);
+  background:#fff;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.preview-box img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:none;}
+.preview-ph{color:var(--sh);font-size:13px;text-align:center;padding:6px;}
+
+/* ── LEADERBOARD ─ */
+.lb-wrap{max-height:220px;overflow-y:auto;}
+.lb-table{width:100%;border-collapse:collapse;font-size:13px;}
+.lb-table th{
+  background:#48494b;color:#fff;
+  padding:2px 4px;text-align:left;font-size:12px;
+  position:sticky;top:0;
+}
+.lb-table td{
+  padding:2px 4px;
+  border-bottom:1px solid var(--sh);
+  color:var(--black);overflow:hidden;max-width:70px;text-overflow:ellipsis;white-space:nowrap;
+}
+.lb-table tr.me td{background:#48494b;color:#fff;}
+.lb-table tr:nth-child(even):not(.me) td{background:rgba(0,0,0,.05);}
+
+/* ── WIN DIALOG ─ */
+.backdrop{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.45);z-index:100;
+  align-items:center;justify-content:center;
+}
+.backdrop.open{display:flex;}
+.dialog{width:400px;max-width:95vw;}
+.dlg-body{padding:14px;display:flex;flex-direction:column;gap:9px;}
+.dlg-icon-row{display:flex;align-items:center;gap:10px;}
+.dlg-icon{font-size:38px;}
+.dlg-text strong{font-size:20px;display:block;color:#48494b;}
+.dlg-text{font-size:15px;line-height:1.5;}
+.dlg-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+  background:#fff;
+  border:2px solid;border-color:var(--dsh) var(--hi) var(--hi) var(--dsh);
+  padding:8px;
+}
+.ds{text-align:center;}
+.ds-val{font-size:26px;color:#48494b;display:block;}
+.ds-lbl{font-size:12px;color:var(--sh);}
+.dlg-btns{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;}
+
+/* ── API STATUS ─ */
+#apiStatus{
+  display:none;font-size:13px;color:var(--sh);
+  padding:3px 5px;background:#fff;
+  border:2px solid;border-color:var(--dsh) var(--hi) var(--hi) var(--dsh);
+  margin-top:3px;line-height:1.6;
+}
+
+/* ── STATUSBAR ─ */
+.statusbar{
+  background:var(--face);
+  border-top:1px solid var(--sh);
+  padding:2px 6px;display:flex;gap:5px;font-size:13px;
+}
+.sb-item{
+  border:1px solid;border-color:var(--dsh) var(--hi) var(--hi) var(--dsh);
+  padding:1px 6px;
+}
+
+/* ── TASKBAR ─ */
+.taskbar{
+  position:fixed;bottom:0;left:0;right:0;height:30px;
+  background:var(--face);border-top:2px solid var(--hi);
+  display:flex;align-items:center;padding:0 4px;gap:5px;z-index:50;
+}
+.start-btn{height:24px;font-family:inherit;font-size:15px;font-weight:bold;}
+.taskbar-task{font-size:13px;padding:1px 8px;}
+.tb-clock{
+  margin-left:auto;font-size:14px;padding:1px 8px;
+  border:1px solid;border-color:var(--dsh) var(--hi) var(--hi) var(--dsh);
+}
+
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+.shake{animation:shake .35s ease;}
+
+/* ══ MOBILE ════════════════════════════════════════════ */
+@media(max-width:680px){
+  body{padding:4px 4px 8px;}
+
+  /* Titlebar kleiner */
+  .title-bar{font-size:13px;padding:2px 3px;}
+  .tb-btn{width:22px;height:22px;font-size:12px;}
+  .tb-btns{display:none;} /* Schließen-Buttons auf Mobile verstecken */
+
+  /* Menubar scrollbar */
+  .menubar{overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;}
+
+  /* Sidebar + Puzzle untereinander */
+  .wbody{grid-template-columns:1fr;gap:4px;padding:4px;}
+  .puzzle-col{order:-1;}
+
+  /* Stat-Row: 2×2 Grid statt 4 in einer Reihe */
+  .stat-row{display:grid;grid-template-columns:1fr 1fr;gap:3px;}
+  .stat-lbl{font-size:11px;}
+  .stat-val{font-size:15px;}
+
+  /* Buttons größer zum Antippen (min 44px Höhe = Apple HIG) */
+  .btn{min-height:44px;font-size:17px;padding:4px 10px;}
+  .btn-block{margin-bottom:4px;}
+  .win-input{font-size:18px;padding:6px 8px;min-height:44px;}
+
+  /* Difficulty Optionen größer */
+  .diff-opt{min-height:36px;font-size:15px;padding:4px 6px;}
+
+  /* Panels kompakter */
+  .panel-hdr{font-size:13px;padding:3px 6px;}
+  .panel-body{padding:4px;}
+
+  /* Leaderboard Tabelle scrollen */
+  .lb-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .lb-table{font-size:12px;min-width:320px;}
+  .lb-table th,.lb-table td{padding:3px 4px;}
+
+  /* Statusbar verstecken auf Mobile */
+  .statusbar{display:none;}
+
+  /* Taskbar auf Mobile ausblenden — spart Platz */
+  .taskbar{display:none;}
+  body{padding-bottom:4px;}
+
+  /* Dialog passt in Screen */
+  .dialog{width:95vw !important;}
+  .dlg-stats{grid-template-columns:repeat(3,1fr);}
+  .ds-val{font-size:22px;}
+  .dlg-btns{flex-direction:column;}
+  .dlg-btns .btn{width:100%;justify-content:center;font-size:16px;}
+
+  /* Progress Bar höher */
+  .prog-outer{height:22px;}
+
+  /* Logo im Overlay kleiner */
+  #startOverlay img{width:80px;height:80px;}
+  .overlay-title{font-size:22px;}
+  .overlay-sub{font-size:13px;}
+}
+
+/* Tablet: 681–900px */
+@media(min-width:681px) and (max-width:900px){
+  .wbody{grid-template-columns:210px 1fr;}
+  .stat-lbl{font-size:11px;}
+  .stat-val{font-size:15px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ MAIN WINDOW ══ -->
+<div class="window app" id="mainWin">
+
+  <div class="title-bar">
+    <div class="tb-left">NORMIES SLIDE PUZZLE v1.0 · by nutardios</div>
+    <div class="tb-btns">
+      <button class="tb-btn">_</button>
+      <button class="tb-btn">□</button>
+      <button class="tb-btn" onclick="if(confirm('Quit game?'))window.close()">✕</button>
+    </div>
+  </div>
+
+  <div class="menubar">
+    <span class="mi" onclick="loadDemo()">File</span>
+    <span class="mi" onclick="startGame()">Game</span>
+    <span class="mi" onclick="loadLeaderboard()">Leaderboard</span>
+    <span class="mi" onclick="showHelp()">?&nbsp;Help</span>
+  </div>
+
+  <div class="wbody">
+
+    <!-- ══ SIDEBAR ══ -->
+    <div class="sidebar-col">
+
+      <!-- NFT Loader -->
+      <div class="panel">
+        <div class="panel-hdr">[img] PICK A NORMIE</div>
+        <div class="panel-body">
+          <label>TOKEN ID (0 – 9999)</label>
+          <input class="win-input" type="number" id="tokenInput" placeholder="z.B. 420" min="0" max="9999" style="margin-bottom:5px;">
+          <div style="display:flex;gap:3px;">
+            <button class="btn primary" id="loadBtn" onclick="loadNFT()" style="flex:1;font-size:16px;padding:3px 8px;">
+              <span id="loadBtnTxt"> LOAD</span>
+            </button>
+            <button class="btn" onclick="loadDemo()" title="Demo"></button>
+          </div>
+          <div id="apiStatus"></div>
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div class="panel">
+        <div class="panel-hdr">[eye] PREVIEW</div>
+        <div class="panel-body" style="padding:3px;">
+          <div class="preview-box">
+            <img id="previewImg" alt="">
+            <div class="preview-ph" id="previewPh">No NFT loaded</div>
+          </div>
+          <div style="text-align:center;font-size:13px;color:var(--sh);margin-top:3px;" id="nftName"></div>
+        </div>
+      </div>
+
+      <!-- Difficulty -->
+      <div class="panel">
+        <div class="panel-hdr">[!] DIFFICULTY</div>
+        <div class="panel-body" style="padding:3px 5px;">
+          <div class="diff-opt active" id="d3" onclick="setDiff(3)"><input type="radio" name="d" checked> EASY — 3×3 (8 Tiles)</div>
+          <div class="diff-opt" id="d4" onclick="setDiff(4)"><input type="radio" name="d"> MEDIUM — 4×4 (15 Tiles)</div>
+          <div class="diff-opt" id="d5" onclick="setDiff(5)"><input type="radio" name="d"> HARD — 5×5 (24 Tiles)</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="panel">
+        <div class="panel-hdr">[ctrl] CONTROLS</div>
+        <div class="panel-body">
+          <button class="btn btn-block primary" id="startBtn" onclick="startGame()" disabled style="font-size:17px;padding:4px;">▶ START GAME</button>
+          <button class="btn btn-block" id="reshuffleBtn" onclick="reshuffleGame()" disabled>RESHUFFLE</button>
+          <button class="btn btn-block" id="peekBtn" onclick="peekImage()" disabled>PEEK (3s)</button>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div class="panel">
+        <div class="panel-hdr">[=] PROGRESS</div>
+        <div class="panel-body">
+          <div class="prog-outer"><div class="prog-inner" id="prog"></div></div>
+          <div style="font-size:13px;color:var(--sh);text-align:center;" id="progTxt">0 / 0</div>
+        </div>
+      </div>
+
+    </div><!-- /sidebar -->
+
+    <!-- ══ PUZZLE COL ══ -->
+    <div class="puzzle-col">
+
+      <!-- Stats -->
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-lbl">MOVES</div><div class="stat-val" id="moveCount">0</div></div>
+        <div class="stat-box"><div class="stat-lbl">TIME</div><div class="stat-val" id="timerDisp">0:00</div></div>
+        <div class="stat-box"><div class="stat-lbl">NORMIE</div><div class="stat-val" id="curId">—</div></div>
+        <div class="stat-box"><div class="stat-lbl">BEST</div><div class="stat-val" id="bestDisp">—</div></div>
+      </div>
+
+      <!-- Canvas -->
+      <div class="canvas-wrap">
+        <canvas id="puzzleCanvas"></canvas>
+        <div class="overlay" id="startOverlay">
+          <img src="data:image/png;base64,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" width="120" height="120" style="border:2px solid var(--dsh);image-rendering:pixelated;" alt="Normies Logo">
+          <div class="overlay-title">NORMIES<br>SLIDE PUZZLE</div>
+          <div class="overlay-sub">Load an NFT · Choose difficulty<br>Start the game!<br><br><span style="color:var(--sh);font-size:13px;">Enter a Token ID or press DEMO</span></div>
+        </div>
+      </div>
+
+      <!-- Leaderboard -->
+      <div class="panel">
+        <div class="panel-hdr">
+          [#] GLOBAL LEADERBOARD
+          <span style="font-size:12px;color:var(--sh);margin-left:6px;" id="lbStatus">…</span>
+          <button class="btn" onclick="loadLeaderboard()" style="margin-left:auto;font-size:12px;padding:1px 6px;">[R]</button>
+        </div>
+        <div class="lb-wrap">
+          <table class="lb-table">
+            <thead><tr><th>#</th><th>NAME</th><th>NFT</th><th>GRID</th><th>MOVES</th><th>TIME</th></tr></thead>
+            <tbody id="lbBody"><tr><td colspan="6" style="text-align:center;padding:8px;color:var(--sh);">Lade…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /puzzle-col -->
+  </div><!-- /wbody -->
+
+  <div class="statusbar">
+    <div class="sb-item" id="statusMsg" style="flex:4;">Ready.</div>
+    <div class="sb-item" style="flex:1;text-align:right;color:var(--sh);">normies.art</div>
+  </div>
+
+</div><!-- /main window -->
+
+
+<!-- ══ WIN DIALOG ══ -->
+<div class="backdrop" id="winBd">
+  <div class="window dialog">
+    <div class="title-bar">
+      <div class="tb-left">PUZZLE SOLVED!</div>
+      <div class="tb-btns"><button class="tb-btn" onclick="closeWin()">✕</button></div>
+    </div>
+    <div class="dlg-body">
+      <div class="dlg-icon-row">
+        
+        <div class="dlg-text">
+          <strong id="dlgTitle">SOLVED!</strong>
+          <span id="dlgSub"></span>
+        </div>
+      </div>
+      <div class="dlg-stats">
+        <div class="ds"><span class="ds-val" id="dlgMoves">0</span><span class="ds-lbl">MOVES</span></div>
+        <div class="ds"><span class="ds-val" id="dlgTime">0:00</span><span class="ds-lbl">TIME</span></div>
+        <div class="ds"><span class="ds-val" id="dlgGrid">3×3</span><span class="ds-lbl">GRID</span></div>
+      </div>
+      <div class="dlg-btns">
+        <button class="btn primary" onclick="shareX()" style="font-size:17px;padding:5px 12px;">POST TO X</button>
+        <button class="btn" onclick="startGame();closeWin();" style="font-size:16px;padding:5px 10px;">PLAY AGAIN</button>
+        <button class="btn" onclick="closeWin()" style="padding:5px 10px;">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ NAME DIALOG ══ -->
+<div class="backdrop" id="nameBd">
+  <div class="window dialog" style="width:330px;">
+    <div class="title-bar">
+      <div class="tb-left">LEADERBOARD</div>
+      <div class="tb-btns"><button class="tb-btn" onclick="skipName()">✕</button></div>
+    </div>
+    <div class="dlg-body">
+      <div style="font-size:15px;">Your name for the leaderboard:</div>
+      <input class="win-input" type="text" id="nameInp" maxlength="20" placeholder="NormieKing" style="font-size:18px;">
+      <div style="display:flex;gap:5px;justify-content:flex-end;margin-top:4px;">
+        <button class="btn primary" onclick="submitScore()" style="padding:3px 12px;">SAVE</button>
+        <button class="btn" onclick="skipName()">Skip</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TASKBAR -->
+<div class="taskbar">
+  <button class="btn start-btn">⊞ Start</button>
+  <div class="btn taskbar-task">Normies Puzzle</div>
+  <div class="tb-clock" id="clock">00:00</div>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+const G = {
+  n: 3, tiles: [], empty: {r:0,c:0},
+  img: null, id: null, name: '',
+  playing: false, solved: false,
+  moves: 0, elapsed: 0, t0: null,
+  tiv: null,
+  best: +localStorage.getItem('nm_best') || Infinity,
+  pname: localStorage.getItem('nm_pname') || '',
+  lastResult: null,
+};
+
+/* ══════════════════════════════════════
+   API
+   The claude.ai sandbox blocks fetch() and new Image() for external URLs.
+   Fix: use the <img id="previewImg"> element already in the DOM.
+   Setting its src and waiting for onload/onerror is the only reliable
+   method. We then use that same DOM element as the drawImage() source.
+══════════════════════════════════════ */
+const API = 'https://api.normies.art';
+
+function loadDomImg(src) {
+  return new Promise((ok, fail) => {
+    const el = document.getElementById('previewImg');
+    const t = setTimeout(() => {
+      el.onload = el.onerror = null;
+      fail(new Error('Timeout'));
+    }, 15000);
+    el.onload = () => { clearTimeout(t); el.onload = el.onerror = null; ok(el); };
+    el.onerror = () => { clearTimeout(t); el.onload = el.onerror = null; fail(new Error('Failed')); };
+    el.src = src;
+    el.style.display = 'block';
+    // If already cached and complete
+    if (el.complete && el.naturalWidth > 0) { clearTimeout(t); el.onload = el.onerror = null; ok(el); }
+  });
+}
+
+async function loadNFT() {
+  const raw = document.getElementById('tokenInput').value.trim();
+  const id  = parseInt(raw, 10);
+  if (!raw || isNaN(id) || id < 0 || id > 9999) {
+    shake('tokenInput');
+    setStatus('Invalid Token ID — must be 0 to 9999.');
+    return;
+  }
+
+  const btn = document.getElementById('loadBtn');
+  document.getElementById('loadBtnTxt').textContent = 'Loading...';
+  btn.disabled = true;
+  clearLog();
+
+  const sources = [
+    ['PNG', `${API}/normie/${id}/image.png`],
+    ['SVG', `${API}/normie/${id}/image.svg`],
+  ];
+
+  let img = null;
+  for (const [label, src] of sources) {
+    try {
+      log(`[img] Trying ${label}…`);
+      img = await loadDomImg(src);
+      log(`[ok] ${label} OK (${img.naturalWidth}×${img.naturalHeight}px)`);
+      break;
+    } catch(e) {
+      log(`[!] ${label}: ${e.message}`);
+    }
+  }
+
+  if (!img || img.naturalWidth === 0) {
+    log(`[x] All sources failed`);
+    setStatus('Could not load Normie image. Is the Token ID valid? (0–9999)');
+    shake('tokenInput');
+    document.getElementById('previewPh').style.display = 'flex';
+    document.getElementById('previewImg').style.display = 'none';
+    document.getElementById('loadBtnTxt').textContent = ' LOAD';
+    btn.disabled = false;
+    return;
+  }
+
+  const nm = `Normie #${String(id).padStart(4, '0')}`;
+  G.img = img;   // This IS the DOM element — drawImage() can use it directly
+  G.id  = id;
+  G.name = nm;
+
+  document.getElementById('previewPh').style.display = 'none';
+  document.getElementById('nftName').textContent = nm;
+  document.getElementById('curId').textContent = `#${id}`;
+  document.getElementById('startBtn').disabled = false;
+
+  drawGuide();
+  setStatus(`${nm} ready — press START GAME!`);
+  document.getElementById('loadBtnTxt').textContent = ' LOAD';
+  btn.disabled = false;
+}
+
+/* ══════════════════════════════════════
+   DEMO
+══════════════════════════════════════ */
+function loadDemo() {
+  const dataUrl = 'data:image/png;base64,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';
+  const pi = document.getElementById('previewImg');
+  pi.onload = () => {
+    pi.onload = null;
+    G.img  = pi;
+    G.id   = 'DEMO';
+    G.name = 'Normie Demo';
+    pi.style.display = 'block';
+    document.getElementById('previewPh').style.display = 'none';
+    document.getElementById('nftName').textContent = 'Normie Demo';
+    document.getElementById('curId').textContent = '#DEMO';
+    document.getElementById('startBtn').disabled = false;
+    drawGuide();
+    setStatus('Demo loaded — press START GAME!');
+  };
+  pi.src = dataUrl;
+}
+
+/* ══════════════════════════════════════
+   CANVAS
+══════════════════════════════════════ */
+function cv()  { return document.getElementById('puzzleCanvas'); }
+function ctx() { return cv().getContext('2d'); }
+
+function resize() {
+  const c = cv();
+  const w = c.parentElement.clientWidth;
+  c.width = c.height = Math.max(200, w);
+  return c.width;
+}
+
+function drawGuide() {
+  const s = resize(), c = ctx(), n = G.n, ts = s/n;
+  c.clearRect(0,0,s,s);
+  if (G.img) { c.globalAlpha=.65; c.drawImage(G.img,0,0,s,s); c.globalAlpha=1; }
+  c.strokeStyle='#48494b'; c.lineWidth=1;
+  for(let i=1;i<n;i++){
+    c.beginPath();c.moveTo(i*ts,0);c.lineTo(i*ts,s);c.stroke();
+    c.beginPath();c.moveTo(0,i*ts);c.lineTo(s,i*ts);c.stroke();
+  }
+}
+
+function drawBoard() {
+  if (!G.playing || !G.img) return;
+  const s = resize(), c = ctx(), n = G.n, ts = s/n, gap = 2;
+  const iw = G.img.naturalWidth || G.img.width;
+  const ih = G.img.naturalHeight || G.img.height;
+
+  c.fillStyle='#808080'; c.fillRect(0,0,s,s);
+
+  for(let row=0;row<n;row++) for(let col=0;col<n;col++){
+    const tile = G.tiles[row*n+col];
+    const empty = tile===n*n-1;
+    const dx=col*ts+gap, dy=row*ts+gap, dw=ts-gap*2, dh=ts-gap*2;
+
+    if(empty){
+      c.fillStyle='#b0b2b1'; c.fillRect(dx,dy,dw,dh);
+      c.fillStyle='#48494b'; c.fillRect(dx,dy,2,dh); c.fillRect(dx,dy,dw,2);
+      c.fillStyle='#d0d2d1'; c.fillRect(dx+dw-2,dy,2,dh); c.fillRect(dx,dy+dh-2,dw,2);
+      continue;
+    }
+
+    const sr=Math.floor(tile/n), sc=tile%n;
+    c.drawImage(G.img, sc*(iw/n),sr*(ih/n),(iw/n),(ih/n), dx,dy,dw,dh);
+
+    // Win95 bevel on tile
+    c.fillStyle='#fff';  c.fillRect(dx,dy,dw,2);    c.fillRect(dx,dy,2,dh);
+    c.fillStyle='#48494b'; c.fillRect(dx+dw-2,dy,2,dh); c.fillRect(dx,dy+dh-2,dw,2);
+    c.fillStyle='#808080'; c.fillRect(dx+dw-1,dy,1,dh);  c.fillRect(dx,dy+dh-1,dw,1);
+
+    if(tile===row*n+col){
+      // Correct tile: inner white highlight border (Win95 selected style)
+      c.fillStyle='rgba(255,255,255,0.55)';
+      c.fillRect(dx+3,dy+3,dw-6,3);
+      c.fillRect(dx+3,dy+3,3,dh-6);
+    }
+  }
+  updateProg();
+}
+
+/* ══════════════════════════════════════
+   GAME LOGIC
+══════════════════════════════════════ */
+function initTiles() {
+  G.tiles = Array.from({length:G.n*G.n},(_,i)=>i);
+  G.empty = {r:G.n-1, c:G.n-1};
+}
+
+function shuffle() {
+  const n=G.n; initTiles();
+  const moves = n===3?120:n===4?250:400;
+  let prev=-1;
+  for(let i=0;i<moves;i++){
+    const {r,c}=G.empty, nb=[];
+    if(r>0   &&prev!==2) nb.push({dr:-1,dc:0,d:0});
+    if(r<n-1 &&prev!==0) nb.push({dr:1,dc:0,d:2});
+    if(c>0   &&prev!==3) nb.push({dr:0,dc:-1,d:1});
+    if(c<n-1 &&prev!==1) nb.push({dr:0,dc:1,d:3});
+    if(!nb.length) continue;
+    const m=nb[Math.floor(Math.random()*nb.length)];
+    const ei=r*n+c, ti=(r+m.dr)*n+(c+m.dc);
+    [G.tiles[ei],G.tiles[ti]]=[G.tiles[ti],G.tiles[ei]];
+    G.empty={r:r+m.dr,c:c+m.dc}; prev=m.d;
+  }
+}
+
+function startGame() {
+  if(!G.img) return;
+  document.getElementById('startOverlay').style.display='none';
+  G.playing=true; G.solved=false; G.moves=0; G.elapsed=0;
+  document.getElementById('moveCount').textContent='0';
+  document.getElementById('reshuffleBtn').disabled=false;
+  document.getElementById('peekBtn').disabled=false;
+  clearInterval(G.tiv);
+  G.t0=Date.now();
+  G.tiv=setInterval(tick,500);
+  shuffle(); drawBoard();
+  setStatus(`${G.name} · ${G.n}×${G.n} started`);
+}
+
+function reshuffleGame() {
+  if(!G.playing){startGame();return;}
+  G.moves=0; G.elapsed=0;
+  document.getElementById('moveCount').textContent='0';
+  clearInterval(G.tiv); G.t0=Date.now();
+  G.tiv=setInterval(tick,500);
+  shuffle(); drawBoard();
+}
+
+function handleClick(e) {
+  if(!G.playing||G.solved) return;
+  const c=cv(), r=c.getBoundingClientRect();
+  const sx=c.width/r.width, sy=c.height/r.height;
+  const x=(e.clientX-r.left)*sx, y=(e.clientY-r.top)*sy;
+  const ts=c.width/G.n;
+  tryMove(Math.floor(y/ts), Math.floor(x/ts));
+}
+
+document.addEventListener('keydown', e=>{
+  if(!G.playing||G.solved) return;
+  const {r,c}=G.empty, n=G.n;
+  const map={ArrowUp:[1,0],ArrowDown:[-1,0],ArrowLeft:[0,1],ArrowRight:[0,-1]};
+  if(!map[e.key]) return; e.preventDefault();
+  const[dr,dc]=map[e.key]; tryMove(r+dr,c+dc);
+});
+
+function tryMove(tr,tc){
+  const{r,c}=G.empty,n=G.n;
+  if(tr<0||tr>=n||tc<0||tc>=n) return;
+  if(Math.abs(tr-r)+Math.abs(tc-c)!==1) return;
+  const ei=r*n+c, ti=tr*n+tc;
+  [G.tiles[ei],G.tiles[ti]]=[G.tiles[ti],G.tiles[ei]];
+  G.empty={r:tr,c:tc}; G.moves++;
+  document.getElementById('moveCount').textContent=G.moves;
+  drawBoard(); checkWin();
+}
+
+function checkWin(){
+  if(!G.tiles.every((v,i)=>v===i)) return;
+  G.solved=true; G.playing=false;
+  G.elapsed=Math.floor((Date.now()-G.t0)/1000);
+  clearInterval(G.tiv);
+  if(G.moves<G.best && G.id!=='DEMO'){
+    G.best=G.moves; localStorage.setItem('nm_best',G.moves);
+    document.getElementById('bestDisp').textContent=G.moves;
+  }
+  G.lastResult={moves:G.moves,elapsed:G.elapsed,id:G.id,name:G.name,n:G.n};
+  const t=fmt(G.elapsed);
+  document.getElementById('dlgTitle').textContent='SOLVED!';
+  document.getElementById('dlgSub').textContent=G.name;
+  document.getElementById('dlgMoves').textContent=G.moves;
+  document.getElementById('dlgTime').textContent=t;
+  document.getElementById('dlgGrid').textContent=`${G.n}×${G.n}`;
+  document.getElementById('winBd').classList.add('open');
+  setStatus(`SOLVED! ${G.moves} moves · ${t}`);
+  if(G.id!=='DEMO'){
+    setTimeout(()=>{
+      if(!G.pname){ document.getElementById('nameBd').classList.add('open'); }
+      else { submitWithName(G.pname); }
+    },700);
+  }
+}
+
+function closeWin(){ document.getElementById('winBd').classList.remove('open'); }
+function skipName(){ document.getElementById('nameBd').classList.remove('open'); }
+
+/* ══════════════════════════════════════
+   PEEK
+══════════════════════════════════════ */
+let peekTO=null;
+function peekImage(){
+  if(!G.playing||!G.img) return;
+  const s=cv().width, c=ctx();
+  c.drawImage(G.img,0,0,s,s);
+  c.fillStyle='rgba(0,0,128,.7)'; c.fillRect(0,s-28,s,28);
+  c.fillStyle='#fff'; c.font=`15px VT323,monospace`; c.textAlign='center';
+  c.fillText('PREVIEW — 3 SECONDS',s/2,s-10);
+  clearTimeout(peekTO); peekTO=setTimeout(drawBoard,3000);
+}
+
+/* ══════════════════════════════════════
+   PROGRESS
+══════════════════════════════════════ */
+function updateProg(){
+  const n=G.n,total=n*n-1; let ok=0;
+  G.tiles.forEach((v,i)=>{ if(v===i&&v!==n*n-1)ok++; });
+  const pct=Math.round(ok/total*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('progTxt').textContent=`${ok} / ${total} correct (${pct}%)`;
+}
+
+/* ══════════════════════════════════════
+   TIMER & CLOCK
+══════════════════════════════════════ */
+function tick(){
+  G.elapsed=Math.floor((Date.now()-G.t0)/1000);
+  document.getElementById('timerDisp').textContent=fmt(G.elapsed);
+}
+function fmt(s){ return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+setInterval(()=>{
+  const d=new Date();
+  document.getElementById('clock').textContent=
+    `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+},1000);
+
+/* ══════════════════════════════════════
+   DIFFICULTY
+══════════════════════════════════════ */
+function setDiff(n){
+  G.n=n; [3,4,5].forEach(x=>{
+    document.getElementById(`d${x}`).classList.toggle('active',x===n);
+    document.querySelector(`#d${x} input`).checked=(x===n);
+  });
+  if(G.img) drawGuide();
+}
+
+/* ══════════════════════════════════════
+   X / TWITTER SHARE
+══════════════════════════════════════ */
+function shareX(){
+  if(!G.lastResult) return;
+  const{moves,elapsed,id,name,n}=G.lastResult;
+  const stars = n===3?'[E]':n===4?'[M]':'[H]';
+  const text=[
+    `Normies Slide Puzzle [${stars}]`,
+    `I solved ${name} in ${moves} moves (${fmt(elapsed)})!`,
+    `Grid: ${n}×${n} | Token #${id}`,
+    ``,
+    `Try it yourself → normies.art`,
+    `#Normies #NormiesNFT #SlidePuzzle`
+  ].join('\n');
+  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`,'_blank','width=620,height=420');
+}
+
+/* ══════════════════════════════════════
+   LEADERBOARD — Supabase
+   Setup:
+   1. supabase.com → New project (free)
+   2. SQL Editor → run this once:
+      CREATE TABLE scores (
+        id        bigserial PRIMARY KEY,
+        name      text NOT NULL,
+        token_id  text NOT NULL,
+        nft_name  text,
+        grid      text,
+        grid_size int,
+        moves     int NOT NULL,
+        elapsed   int NOT NULL,
+        created_at timestamptz DEFAULT now()
+      );
+      ALTER TABLE scores ENABLE ROW LEVEL SECURITY;
+      CREATE POLICY "anyone can read"  ON scores FOR SELECT USING (true);
+      CREATE POLICY "anyone can insert" ON scores FOR INSERT WITH CHECK (true);
+   3. Project Settings → API →
+      copy "Project URL" → SUPABASE_URL below
+      copy "anon public" key → SUPABASE_ANON_KEY below
+══════════════════════════════════════ */
+
+// ── PASTE YOUR VALUES HERE ────────────────────────────
+const SUPABASE_URL      = 'https://pnfelavyabmmhzdsgdik.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBuZmVsYXZ5YWJtbWh6ZHNnZGlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4MDUwODgsImV4cCI6MjA4NzM4MTA4OH0.Gya7WuCNgxA07C13WPBdVUFptA7-614HgmDXnp3wQZE';
+// ─────────────────────────────────────────────────────
+
+const SB_READY = SUPABASE_URL !== 'YOUR_SUPABASE_URL';
+
+async function sbFetch(path, opts={}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    headers: {
+      'apikey':        SUPABASE_ANON_KEY,
+      'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+      'Content-Type':  'application/json',
+      'Prefer':        opts.prefer || '',
+    },
+    ...opts,
+  });
+  if (!res.ok) throw new Error(`Supabase ${res.status}`);
+  return res.json().catch(() => null);
+}
+
+let lb = [];
+let myEntry = null;
+
+async function loadLeaderboard() {
+  document.getElementById('lbStatus').textContent = '(loading…)';
+  if (!SB_READY) {
+    document.getElementById('lbStatus').textContent = '(Supabase not configured)';
+    document.getElementById('lbBody').innerHTML =
+      '<tr><td colspan="6" style="text-align:center;padding:8px;color:#808080;">Configure Supabase to enable leaderboard</td></tr>';
+    return;
+  }
+  try {
+    // Top 25, sorted by moves asc then elapsed asc
+    const data = await sbFetch(
+      'scores?select=*&order=moves.asc,elapsed.asc&limit=25'
+    );
+    lb = data || [];
+    renderLB();
+  } catch(e) {
+    console.error('LB load:', e);
+    document.getElementById('lbStatus').textContent = '(offline)';
+  }
+}
+
+async function submitScore() {
+  const name = (document.getElementById('nameInp').value.trim() || 'Anon').slice(0, 20);
+  document.getElementById('nameBd').classList.remove('open');
+  G.pname = name;
+  localStorage.setItem('nm_pname', name);
+  await submitWithName(name);
+}
+
+async function submitWithName(name) {
+  if (!G.lastResult || G.lastResult.id === 'DEMO') return;
+  const entry = {
+    name,
+    token_id:  String(G.lastResult.id),
+    nft_name:  G.lastResult.name,
+    grid:      `${G.lastResult.n}×${G.lastResult.n}`,
+    grid_size: G.lastResult.n,
+    moves:     G.lastResult.moves,
+    elapsed:   G.lastResult.elapsed,
+  };
+  myEntry = { ...entry, ts: Date.now() };
+
+  if (!SB_READY) {
+    setStatus('Leaderboard not configured — score not saved.');
+    return;
+  }
+
+  try {
+    await sbFetch('scores', {
+      method:  'POST',
+      prefer:  'return=representation',
+      body:    JSON.stringify(entry),
+    });
+    await loadLeaderboard();
+    // Find our rank in fresh data
+    const pos = lb.findIndex(e =>
+      e.name === name &&
+      e.moves === entry.moves &&
+      e.elapsed === entry.elapsed
+    ) + 1;
+    setStatus(`Score saved! You are rank #${pos || '?'}`);
+  } catch(e) {
+    console.error('LB save:', e);
+    setStatus('Leaderboard: Save failed — check Supabase config.');
+  }
+}
+
+function renderLB() {
+  const body = document.getElementById('lbBody');
+  document.getElementById('lbStatus').textContent = `(${lb.length} entries)`;
+  if (!lb.length) {
+    body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:8px;color:var(--sh);">Be the first!</td></tr>';
+    return;
+  }
+  const med = ['[1]','[2]','[3]'];
+  body.innerHTML = lb.map((e, i) => {
+    const isMe = myEntry &&
+      e.name === myEntry.name &&
+      e.moves === myEntry.moves &&
+      e.elapsed === myEntry.elapsed;
+    return `<tr class="${isMe ? 'me' : ''}">
+      <td>${med[i] || i+1}</td>
+      <td title="${e.name}">${e.name}</td>
+      <td>#${e.token_id}</td>
+      <td>${e.grid}</td>
+      <td><b>${e.moves}</b></td>
+      <td>${fmt(e.elapsed)}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════
+   UTILITIES
+══════════════════════════════════════ */
+function setStatus(m){ document.getElementById('statusMsg').textContent=m; }
+function log(m){ const e=document.getElementById('apiStatus'); e.style.display='block'; e.innerHTML+=m+'<br>'; }
+function clearLog(){ const e=document.getElementById('apiStatus'); e.style.display='none'; e.innerHTML=''; }
+function shake(id){ const e=document.getElementById(id); e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); setTimeout(()=>e.classList.remove('shake'),400); }
+function showHelp(){
+  alert('NORMIES SLIDE PUZZLE\n\n' +
+    '1. Enter Token ID (0–9999)\n' +
+    '2. Click LOAD\n' +
+    '3. Choose difficulty\n' +
+    '4. Click START GAME\n' +
+    '5. Click tiles (or use arrow keys)\n\n' +
+    'GOAL: Arrange all tiles correctly!\n\n' +
+    'DEMO: Test without an NFT');
+}
+
+
+
+/* ── INIT ── */
+document.getElementById('tokenInput').addEventListener('keydown',e=>{if(e.key==='Enter')loadNFT();});
+document.getElementById('nameInp').addEventListener('keydown',e=>{if(e.key==='Enter')submitScore();});
+if(G.pname) document.getElementById('nameInp').value=G.pname;
+if(G.best<Infinity) document.getElementById('bestDisp').textContent=G.best;
+resize();
+loadLeaderboard();
+
+// ── CANVAS: Click + Touch ──────────────────────────────
+const pzCv = document.getElementById('puzzleCanvas');
+
+// Mouse click
+pzCv.addEventListener('click', handleClick);
+
+// Touch tap → same as click
+let tStartX=0, tStartY=0, tMoved=false;
+pzCv.addEventListener('touchstart', e=>{
+  if(e.touches.length!==1) return;
+  tStartX = e.touches[0].clientX;
+  tStartY = e.touches[0].clientY;
+  tMoved  = false;
+}, {passive:true});
+
+pzCv.addEventListener('touchmove', e=>{
+  const dx=Math.abs(e.touches[0].clientX-tStartX);
+  const dy=Math.abs(e.touches[0].clientY-tStartY);
+  if(dx>8||dy>8) tMoved=true;
+}, {passive:true});
+
+pzCv.addEventListener('touchend', e=>{
+  e.preventDefault();
+  if(!G.playing||G.solved) return;
+  const dx = e.changedTouches[0].clientX - tStartX;
+  const dy = e.changedTouches[0].clientY - tStartY;
+  const adx=Math.abs(dx), ady=Math.abs(dy);
+  const SWIPE=35;
+
+  if(!tMoved || Math.max(adx,ady)<SWIPE){
+    // Short tap → treat as tile click
+    handleClick(e.changedTouches[0]);
+  } else {
+    // Swipe → move tile into empty space (opposite direction)
+    const {r,c}=G.empty, n=G.n;
+    if(adx>ady){
+      if(dx>0 && c>0)   tryMove(r, c-1);
+      if(dx<0 && c<n-1) tryMove(r, c+1);
+    } else {
+      if(dy>0 && r>0)   tryMove(r-1, c);
+      if(dy<0 && r<n-1) tryMove(r+1, c);
+    }
+  }
+}, {passive:false});
+</script>
+</body>
+</html>
